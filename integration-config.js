@@ -8,7 +8,7 @@
 (() => {
   "use strict";
 
-  const GOOGLE_APPS_SCRIPT_URL = "";
+  const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx1b6gSQ64G5OAc8UI13i-kvMs4Ugb_JOuq9mOHDo91VyJV7-mJe5Wn-HJDPHwP9Tc9tQ/exec";
 
   window.BH_CONFIG = { googleAppsScriptUrl: GOOGLE_APPS_SCRIPT_URL };
   window.BH_SHEETS = {
