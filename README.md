@@ -134,9 +134,17 @@ Panel de acceso privado para el personal. Se entra desde el enlace **Administrac
 - **Productos**: por cada producto puedes **subir una foto** (se recorta/comprime a 800 × 600),
   pegar una **URL** o **restaurar** la original. Los cambios se guardan en el navegador y se aplican
   a la carta al instante.
-  - Para aplicarlos en el sitio publicado, pulsa **Exportar images.json** y sube ese archivo junto
-    a `index.html`. La carta lo carga automáticamente al abrir. También puedes **importar** un
-    `images.json` existente.
+- **Guardar las fotos en GitHub**: abre **Publicar fotos en GitHub** en el panel y pega un
+  **token fino** de GitHub. Al publicar, cada foto se sube como archivo real a `fotos/<id>.jpg` y se
+  actualiza `images.json` en el repositorio (rama `main`), así el cambio queda permanente y lo ve
+  todo el mundo.
+  1. GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new token.
+  2. *Repository access*: solo `JesusMatuss/Burguer_House`.
+  3. *Permissions* → **Contents: Read and write**.
+  4. Copia el token y pégalo en el panel. Se guarda solo en esa pestaña (`sessionStorage`) y nunca
+     se publica.
+  - Alternativa manual: **Exportar images.json**, guardar las fotos en `fotos/` y subir todo con
+    `git add fotos images.json && git commit && git push`.
 - **Pedidos**: cada pedido enviado por WhatsApp desde ese navegador se registra con estado
   **Nuevo → En producción → Realizado** (se cambia desde el panel).
   - **Exportar a Excel** descarga un CSV con BOM y separador `;`, listo para abrir en Excel

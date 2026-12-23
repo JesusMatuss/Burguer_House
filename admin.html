@@ -80,7 +80,29 @@
           <input type="search" id="productFilter" placeholder="Buscar producto…" aria-label="Buscar producto" />
         </div>
 
-        <p class="panel-note">Las fotos se guardan en este navegador. Para aplicarlas en el sitio publicado, exporta <code>images.json</code> y súbelo junto a <code>index.html</code>.</p>
+        <p class="panel-note">Las fotos se guardan en este navegador. Para aplicarlas en el sitio publicado, publícalas en GitHub o exporta <code>images.json</code> y súbelo junto a <code>index.html</code>.</p>
+
+        <details class="gh-box" id="ghBox">
+          <summary>
+            <span class="gh-summary-title">Publicar fotos en GitHub</span>
+            <span class="gh-state" id="ghState">Opcional</span>
+          </summary>
+          <div class="gh-body">
+            <p class="gh-help">
+              Sube las fotos personalizadas a la carpeta <code>fotos/</code> y actualiza <code>images.json</code>
+              en el repositorio <code>JesusMatuss/Burguer_House</code> (rama <code>main</code>).
+              Necesitas un <strong>token fino de GitHub</strong> con permiso <strong>Contents: Read and write</strong>
+              solo para ese repositorio (Settings → Developer settings → Fine-grained tokens).
+            </p>
+            <label class="login-field" for="ghToken">
+              <span>Token de GitHub</span>
+              <input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_… o ghp_…" />
+            </label>
+            <p class="gh-note">El token solo se guarda en esta pestaña del navegador y nunca se publica.</p>
+            <button type="button" class="btn btn-primary" id="ghPublish">Publicar fotos en GitHub</button>
+            <p class="gh-status" id="ghStatus" role="status" aria-live="polite"></p>
+          </div>
+        </details>
         <div class="admin-grid" id="productsGrid"></div>
       </div>
 

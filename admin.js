@@ -277,6 +277,116 @@
   });
 
   /* ========================================================================
+     4b. PUBLICAR FOTOS EN GITHUB (API de contenidos)
+     Las fotos se suben como archivos reales a fotos/ y images.json apunta a
+     ellas, así el cambio queda en el repositorio y en el sitio publicado.
+     ======================================================================== */
+  const GITHUB = { owner: "JesusMatuss", repo: "Burguer_House", branch: "main" };
+  const TOKEN_KEY = "burguerHouse.ghToken";
+  const ghToken = $("ghToken");
+  const ghPublish = $("ghPublish");
+  const ghStatus = $("ghStatus");
+  const ghState = $("ghState");
+
+  const utf8ToBase64 = (text) => {
+    const bytes = new TextEncoder().encode(text);
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  };
+
+  const ghTokenValue = () => ghToken.value.trim();
+
+  function setGhStatus(text, kind = "") {
+    ghStatus.textContent = text;
+    ghStatus.classList.toggle("is-error", kind === "error");
+    ghStatus.classList.toggle("is-ok", kind === "ok");
+  }
+
+  function syncGhState() {
+    const hasToken = Boolean(ghTokenValue());
+    ghState.textContent = hasToken ? "Token en esta pestaña" : "Opcional";
+    ghState.classList.toggle("is-ready", hasToken);
+  }
+
+  async function ghRequest(path, options = {}) {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB.owner}/${GITHUB.repo}/${path}`, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${ghTokenValue()}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(options.headers || {}),
+      },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+    return data;
+  }
+
+  /** Crea o actualiza un archivo del repo (necesita el sha si ya existe). */
+  async function ghPutFile(filePath, base64, message) {
+    let sha;
+    try {
+      const existing = await ghRequest(`contents/${filePath}?ref=${GITHUB.branch}`);
+      sha = existing.sha;
+    } catch { /* archivo nuevo */ }
+    return ghRequest(`contents/${filePath}`, {
+      method: "PUT",
+      body: JSON.stringify({ message, content: base64, branch: GITHUB.branch, ...(sha ? { sha } : {}) }),
+    });
+  }
+
+  async function publishImages() {
+    const entries = Object.entries(getOverrides());
+    if (!entries.length) { setGhStatus("No hay fotos personalizadas todavía. Cambia alguna foto primero.", "error"); return; }
+    if (!ghTokenValue()) { setGhStatus("Escribe tu token de GitHub.", "error"); ghToken.focus(); return; }
+
+    ghPublish.disabled = true;
+    const manifest = {};
+    const failed = [];
+    let done = 0;
+    try {
+      for (const [id, value] of entries) {
+        setGhStatus(`Subiendo ${done + 1}/${entries.length}: ${id}…`);
+        try {
+          if (value.startsWith("data:")) {
+            const mime = value.slice(5, value.indexOf(";")) || "image/jpeg";
+            const ext = mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg";
+            const filePath = `fotos/${id}.${ext}`;
+            await ghPutFile(filePath, value.split(",")[1] || "", `Foto: ${id}`);
+            manifest[id] = filePath;
+          } else {
+            manifest[id] = value;
+          }
+          done++;
+        } catch (err) {
+          failed.push(`${id}: ${err.message}`);
+        }
+      }
+      if (!Object.keys(manifest).length) throw new Error("No se pudo subir ninguna foto.");
+      await ghPutFile("images.json", utf8ToBase64(JSON.stringify(manifest, null, 2)), "Actualizar images.json");
+      setGhStatus(
+        `Listo: ${done} foto(s) e images.json publicadas en GitHub.` + (failed.length ? `\nFallaron:\n${failed.join("\n")}` : ""),
+        failed.length ? "error" : "ok"
+      );
+    } catch (err) {
+      setGhStatus(`Error: ${err.message}${/bad credentials|401/i.test(err.message) ? " (revisa el token)" : ""}`, "error");
+    } finally {
+      ghPublish.disabled = false;
+    }
+  }
+
+  ghToken.value = sessionStorage.getItem(TOKEN_KEY) || "";
+  syncGhState();
+  ghToken.addEventListener("input", () => {
+    sessionStorage.setItem(TOKEN_KEY, ghToken.value.trim());
+    syncGhState();
+  });
+  ghPublish.addEventListener("click", publishImages);
+
+  /* ========================================================================
      5. PEDIDOS
      ======================================================================== */
   const ordersList = $("ordersList");
