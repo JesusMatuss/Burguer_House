@@ -33,11 +33,12 @@ Burguer_House/
 Abre `app.js`, busca la sección **CONFIGURACIÓN** (al inicio) y reemplaza el número:
 
 ```js
-whatsappNumber: "584120000000", // ← tu número: código de país + número, SIN "+" ni espacios
+whatsappNumber: "584129502105", // código de país + número, SIN "+" ni espacios
 ```
 
-Ejemplo Venezuela: `58` + `4120000000` → `"584120000000"`. Mientras el valor siga siendo el de
-ejemplo, el botón "Pedir por WhatsApp" mostrará un aviso en lugar de abrir el enlace.
+Número configurado para Burguer House: **+58 412-9502105**. El botón abre el chat con un mensaje
+profesional que incluye ID, nombre, teléfono, entrega, productos/variantes/notas, subtotal, tasa BCV
+y total en USD/Bs.
 
 ## 2) Logo
 

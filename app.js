@@ -14,7 +14,7 @@
      * Formato: código de país + número, SIN "+", espacios, guiones ni ceros iniciales.
      * Ejemplo Venezuela: 584120000000  (58 + 4120000000)
      */
-    whatsappNumber: "584120000000",
+    whatsappNumber: "584129502105",
     /** Valor que dispara el aviso "configura tu número" mientras no lo cambies. */
     whatsappPlaceholder: "584120000000",
 
@@ -1061,31 +1061,54 @@
   /* ========================================================================
      12. WHATSAPP
      ======================================================================== */
-  function buildMessage() {
+  function buildMessage(order) {
     const c = state.customer;
-    const sub = subtotal();
-    const lines = state.cart.map((l) => {
+    const sub = order ? order.subtotal : subtotal();
+    const orderItems = order ? order.items : state.cart.map((l) => {
       const item = byId(l.itemId);
-      const variant = selectionsLabel(l);
-      const head = `• ${l.qty}× ${item.name}${variant ? ` (${variant})` : ""} — ${fmtUsd(unitPrice(l) * l.qty)}`;
-      return l.notes ? `${head}\n   ↳ ${l.notes}` : head;
+      return {
+        name: item.name,
+        variant: selectionsLabel(l),
+        qty: l.qty,
+        unit: unitPrice(l),
+        notes: l.notes,
+      };
+    });
+    const lines = orderItems.map((item) => {
+      const lineTotal = item.unit * item.qty;
+      const variant = item.variant ? `\n   _Opción: ${item.variant}_` : "";
+      const note = item.notes ? `\n   _Nota: ${item.notes}_` : "";
+      return `• *${item.qty} × ${item.name}* — ${fmtUsd(lineTotal)}${variant}${note}`;
     });
     const msg = [
-      "🔥 *BURGUER HOUSE* — Pedido nuevo",
+      "🍔 *BURGUER HOUSE*",
+      "*NUEVO PEDIDO*",
+      "━━━━━━━━━━━━━━━━━━━━",
+      `*Pedido:* ${order ? order.id : "—"}`,
       "",
-      `👤 *Nombre:* ${c.name.trim() || "—"}`,
-      `📞 *Teléfono:* ${c.phone.trim() || "—"}`,
-      `🛵 *Entrega:* ${state.delivery === "delivery" ? "Delivery (confirmar costo de envío)" : "Retiro en local"}`,
+      "*DATOS DEL CLIENTE*",
+      `*Nombre:* ${c.name.trim()}`,
+      `*Teléfono:* ${c.phone.trim()}`,
+      `*Entrega:* ${state.delivery === "delivery" ? "Delivery" : "Retiro en local"}`,
     ];
-    if (state.delivery === "delivery" && c.address.trim()) msg.push(`📍 *Dirección:* ${c.address.trim()}`);
-    if (c.notes.trim()) msg.push(`📝 *Notas del pedido:* ${c.notes.trim()}`);
-    msg.push("", "🧾 *Pedido*", ...lines, "", `💰 *Subtotal:* ${fmtUsd(sub)}`);
+    if (state.delivery === "delivery" && c.address.trim()) msg.push(`*Dirección:* ${c.address.trim()}`);
+    if (c.notes.trim()) msg.push(`*Notas generales:* ${c.notes.trim()}`);
+    msg.push("", "*DETALLE DEL PEDIDO*", ...lines, "", `*Subtotal:* ${fmtUsd(sub)}`);
     if (state.rate) {
-      msg.push(`💱 *Tasa BCV:* ${fmtBs(state.rate)} (tasa del día)`, `💵 *Total:* ${fmtUsd(sub)} ≈ *${fmtBs(sub * state.rate)}*`);
+      msg.push(
+        `*Tasa BCV del día:* ${fmtBs(state.rate)} por USD`,
+        `*TOTAL:* ${fmtUsd(sub)}  |  *${fmtBs(sub * state.rate)}*`
+      );
     } else {
-      msg.push(`💵 *Total:* ${fmtUsd(sub)}`);
+      msg.push(`*TOTAL:* ${fmtUsd(sub)}`);
     }
-    msg.push("", "_Cambio BCV tasa del día_", "_RIF J-508488547_");
+    msg.push(
+      "",
+      "━━━━━━━━━━━━━━━━━━━━",
+      "_Precios expresados en USD; la referencia en Bs usa la tasa BCV indicada._",
+      "_Gracias por elegir Burguer House._",
+      "RIF J-508488547"
+    );
     return msg.join("\n");
   }
 
@@ -1126,7 +1149,7 @@
     state.customer.notes = custNotes.value.trim();
     const order = recordOrder();
     syncOrderToSheet(order);
-    const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(buildMessage())}`;
+    const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(buildMessage(order))}`;
     window.open(url, "_blank", "noopener");
     showToast("Abriendo WhatsApp con tu pedido…");
   }
