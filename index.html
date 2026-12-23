@@ -249,7 +249,8 @@
             <button type="button" data-delivery="delivery" aria-pressed="false"><span data-icon="scooter" aria-hidden="true"></span> Delivery</button>
           </div>
           <div class="field-row">
-            <input class="text-input" id="custName" type="text" placeholder="Tu nombre" autocomplete="name" aria-label="Tu nombre" />
+            <input class="text-input" id="custName" type="text" placeholder="Tu nombre" autocomplete="name" aria-label="Tu nombre" required maxlength="100" />
+            <input class="text-input" id="custPhone" type="tel" placeholder="Teléfono (ej. +58 412…)" autocomplete="tel" aria-label="Tu teléfono" required maxlength="24" />
             <input class="text-input" id="custAddress" type="text" placeholder="Dirección de entrega" autocomplete="street-address" aria-label="Dirección de entrega" hidden />
           </div>
           <textarea id="custNotes" rows="2" placeholder="Notas del pedido (opcional)" aria-label="Notas del pedido"></textarea>
@@ -289,6 +290,7 @@
     <p class="noscript">Activa JavaScript para ver el menú, calcular la tasa BCV y armar tu pedido.</p>
   </noscript>
 
+  <script src="integration-config.js" defer></script>
   <script src="menu-data.js" defer></script>
   <script src="app.js" defer></script>
 </body>

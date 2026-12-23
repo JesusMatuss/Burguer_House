@@ -1518,6 +1518,7 @@ textarea::placeholder,
 .field-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
 @media (min-width: 480px) { .field-row { grid-template-columns: 1fr 1fr; } }
 .field-row:has(#custAddress[hidden]) { grid-template-columns: 1fr; }
+.field-row #custAddress:not([hidden]) { grid-column: 1 / -1; }
 
 .totals { margin: 0 0 4px; display: grid; gap: 6px; }
 .totals div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }

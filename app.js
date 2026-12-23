@@ -228,7 +228,7 @@
     rateSource: null,         // "bcv" (automática) | "manual"
     cart: [],                 // { lineId, itemId, qty, notes, opciones: { grupo: [labels] } }
     delivery: "pickup",       // "pickup" | "delivery"
-    customer: { name: "", address: "", notes: "" },
+    customer: { name: "", phone: "", address: "", notes: "" },
     modal: { itemId: null, qty: 1, selections: {} },
   };
 
@@ -262,6 +262,7 @@
       if (data.customer && typeof data.customer === "object") {
         state.customer = {
           name: String(data.customer.name || ""),
+          phone: String(data.customer.phone || ""),
           address: String(data.customer.address || ""),
           notes: String(data.customer.notes || ""),
         };
@@ -286,27 +287,67 @@
   const ORDERS_KEY = "burguerHouse.orders.v1";
 
   function recordOrder() {
+    const sub = subtotal();
+    const order = {
+      id: "BH-" + Date.now().toString(36).toUpperCase(),
+      createdAt: new Date().toISOString(),
+      status: "nuevo",
+      customer: { ...state.customer },
+      delivery: state.delivery,
+      items: state.cart.map((l) => {
+        const item = byId(l.itemId);
+        return { itemId: l.itemId, name: item.name, variant: selectionsLabel(l), notes: l.notes, qty: l.qty, unit: unitPrice(l) };
+      }),
+      subtotal: sub,
+      rate: state.rate,
+      totalBs: state.rate ? sub * state.rate : null,
+    };
     try {
       const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-      const sub = subtotal();
-      orders.unshift({
-        id: "BH-" + Date.now().toString(36).toUpperCase(),
-        createdAt: new Date().toISOString(),
-        status: "nuevo",
-        customer: { ...state.customer },
-        delivery: state.delivery,
-        items: state.cart.map((l) => {
-          const item = byId(l.itemId);
-          return { itemId: l.itemId, name: item.name, variant: selectionsLabel(l), notes: l.notes, qty: l.qty, unit: unitPrice(l) };
-        }),
-        subtotal: sub,
-        rate: state.rate,
-        totalBs: state.rate ? sub * state.rate : null,
-      });
+      orders.unshift(order);
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders.slice(0, 500)));
     } catch {
       /* sin persistencia: el pedido igual se envía por WhatsApp */
     }
+    return order;
+  }
+
+  /** Envío sin CORS al Google Apps Script: no bloquea la apertura de WhatsApp. */
+  function syncOrderToSheet(order) {
+    const api = window.BH_SHEETS;
+    if (!api || !api.isConfigured()) {
+      console.info("[Burguer House] Google Sheets no está configurado; pedido guardado localmente y enviado a WhatsApp.");
+      return;
+    }
+    const products = order.items.map((item) => ({
+      id: item.itemId,
+      name: item.name,
+      variant: item.variant || "",
+      qty: item.qty,
+      unitPrice: item.unit,
+      lineTotal: item.unit * item.qty,
+      notes: item.notes || "",
+    }));
+    const payload = {
+      action: "createOrder",
+      id: order.id,
+      createdAt: order.createdAt,
+      name: order.customer.name,
+      phone: order.customer.phone,
+      price: order.subtotal,
+      products,
+      productsSummary: products.map((p) => `${p.qty}× ${p.name}${p.variant ? ` (${p.variant})` : ""}`).join(" | "),
+      status: "Pendiente",
+      totalBs: order.totalBs,
+      bcvRate: order.rate,
+      delivery: order.delivery === "delivery" ? "Delivery" : "Retiro en local",
+      address: order.customer.address,
+      notes: order.customer.notes,
+    };
+    api.send(payload).catch((err) => {
+      console.error("[Burguer House] No se pudo enviar el pedido a Google Sheets:", err);
+      showToast("No se pudo conectar con la hoja. El pedido igual se enviará por WhatsApp.");
+    });
   }
 
   /* ========================================================================
@@ -443,6 +484,7 @@
   const totalBs = $("totalBs");
   const checkoutForm = $("checkoutForm");
   const custName = $("custName");
+  const custPhone = $("custPhone");
   const custAddress = $("custAddress");
   const custNotes = $("custNotes");
   const waWarning = $("waWarning");
@@ -1032,6 +1074,7 @@
       "🔥 *BURGUER HOUSE* — Pedido nuevo",
       "",
       `👤 *Nombre:* ${c.name.trim() || "—"}`,
+      `📞 *Teléfono:* ${c.phone.trim() || "—"}`,
       `🛵 *Entrega:* ${state.delivery === "delivery" ? "Delivery (confirmar costo de envío)" : "Retiro en local"}`,
     ];
     if (state.delivery === "delivery" && c.address.trim()) msg.push(`📍 *Dirección:* ${c.address.trim()}`);
@@ -1048,11 +1091,28 @@
 
   function sendOrder() {
     if (!state.cart.length) return;
+    const digits = custPhone.value.replace(/\D/g, "");
+    if (custName.value.trim().length < 2) {
+      custName.setAttribute("aria-invalid", "true");
+      custName.focus();
+      showToast("Ingresa tu nombre");
+      return;
+    }
+    custName.removeAttribute("aria-invalid");
+    if (digits.length < 7 || digits.length > 15) {
+      custPhone.setAttribute("aria-invalid", "true");
+      custPhone.focus();
+      showToast("Ingresa un teléfono válido (7–15 dígitos)");
+      return;
+    }
+    custPhone.removeAttribute("aria-invalid");
     if (state.delivery === "delivery" && !custAddress.value.trim()) {
+      custAddress.setAttribute("aria-invalid", "true");
       custAddress.focus();
       showToast("Ingresa la dirección de entrega");
       return;
     }
+    custAddress.removeAttribute("aria-invalid");
     if (!isWhatsappConfigured()) {
       waWarning.hidden = false;
       showToast("Configura el número de WhatsApp en app.js");
@@ -1060,7 +1120,12 @@
       return;
     }
     waWarning.hidden = true;
-    recordOrder();
+    state.customer.name = custName.value.trim();
+    state.customer.phone = custPhone.value.trim();
+    state.customer.address = custAddress.value.trim();
+    state.customer.notes = custNotes.value.trim();
+    const order = recordOrder();
+    syncOrderToSheet(order);
     const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(buildMessage())}`;
     window.open(url, "_blank", "noopener");
     showToast("Abriendo WhatsApp con tu pedido…");
@@ -1318,9 +1383,11 @@
     const seg = e.target.closest("[data-delivery]");
     if (seg) { state.delivery = seg.dataset.delivery; saveState(); syncDeliveryUI(); if (state.delivery === "delivery") custAddress.focus(); }
   });
-  [custName, custAddress, custNotes].forEach((input) => {
+  [custName, custPhone, custAddress, custNotes].forEach((input) => {
     input.addEventListener("input", () => {
-      state.customer[input === custName ? "name" : input === custAddress ? "address" : "notes"] = input.value;
+      input.removeAttribute("aria-invalid");
+      const key = input === custName ? "name" : input === custPhone ? "phone" : input === custAddress ? "address" : "notes";
+      state.customer[key] = input.value;
       saveState();
     });
   });
@@ -1348,6 +1415,7 @@
     renderFooter();
     loadState();
     custName.value = state.customer.name;
+    custPhone.value = state.customer.phone;
     custAddress.value = state.customer.address;
     custNotes.value = state.customer.notes;
     renderTabs();

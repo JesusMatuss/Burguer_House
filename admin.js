@@ -18,11 +18,12 @@
   const IMAGE_STORE_KEY = "burguerHouse.images.v1";
   const ORDERS_KEY = "burguerHouse.orders.v1";
   const STATUS = [
-    { id: "nuevo", label: "Nuevo" },
+    { id: "nuevo", label: "Pendiente" },
     { id: "produccion", label: "En producción" },
     { id: "realizado", label: "Realizado" },
   ];
   const STATUS_LABEL = Object.fromEntries(STATUS.map((s) => [s.id, s.label]));
+  const SHEETS_API = window.BH_SHEETS;
 
   const { CATEGORIES, MENU_ITEMS } = window.BURGUER_HOUSE_DATA;
 
@@ -435,6 +436,7 @@
       </div>
       <div class="order-meta">
         <span><strong>${esc(o.customer && o.customer.name ? o.customer.name : "Sin nombre")}</strong></span>
+        ${o.customer && o.customer.phone ? `<a href="tel:${esc(o.customer.phone)}">📞 ${esc(o.customer.phone)}</a>` : ""}
         <span>${o.delivery === "delivery" ? "🛵 Delivery" : "🏠 Retiro en local"}${o.delivery === "delivery" && o.customer && o.customer.address ? ` · ${esc(o.customer.address)}` : ""}</span>
         ${o.customer && o.customer.notes ? `<span>📝 ${esc(o.customer.notes)}</span>` : ""}
       </div>
@@ -466,7 +468,7 @@
       ? list.map(orderCard).join("")
       : `<div class="orders-empty">
           <strong>Sin pedidos${orderFilter === "todos" ? "" : " en este estado"}</strong>
-          <span>Los pedidos enviados por WhatsApp desde este navegador aparecerán aquí automáticamente.</span>
+          <span>El panel muestra pedidos guardados en este navegador. Los pedidos de clientes y estados compartidos quedan en Google Sheets.</span>
         </div>`;
   }
 
@@ -486,8 +488,9 @@
       if (order) {
         order.status = statusBtn.dataset.status;
         saveOrders(orders);
+        syncOrderStatusToSheet(order.id, STATUS_LABEL[order.status]);
         renderOrders();
-        toast(`Pedido ${order.id}: ${STATUS_LABEL[order.status]}`);
+        toast(`Pedido ${order.id}: ${STATUS_LABEL[order.status]}${SHEETS_API && SHEETS_API.isConfigured() ? " · estado enviado a Sheets" : ""}`);
       }
       return;
     }
@@ -499,6 +502,12 @@
     }
   });
 
+  function syncOrderStatusToSheet(id, status) {
+    if (!SHEETS_API || !SHEETS_API.isConfigured()) return;
+    SHEETS_API.send({ action: "updateStatus", id, status })
+      .catch((err) => console.warn("[Burguer House] No se pudo actualizar estado en Sheets:", err));
+  }
+
   function csvCell(value) {
     let s = String(value == null ? "" : value);
     // Evita que Excel interprete el texto como fórmula.
@@ -509,7 +518,7 @@
   exportOrders.addEventListener("click", () => {
     const orders = getOrders();
     if (!orders.length) { toast("No hay pedidos para exportar"); return; }
-    const header = ["ID", "Fecha", "Hora", "Estado", "Cliente", "Entrega", "Dirección", "Productos", "Notas", "Subtotal USD", "Tasa BCV", "Total Bs"];
+    const header = ["ID", "Fecha", "Hora", "Estado", "Cliente", "Teléfono", "Entrega", "Dirección", "Productos", "Notas", "Precio USD", "Tasa BCV", "Total Bs"];
     const rows = orders.map((o) => {
       const d = new Date(o.createdAt);
       return [
@@ -518,6 +527,7 @@
         d.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit" }),
         STATUS_LABEL[o.status] || o.status || "",
         (o.customer && o.customer.name) || "",
+        (o.customer && o.customer.phone) || "",
         o.delivery === "delivery" ? "Delivery" : "Retiro en local",
         (o.customer && o.customer.address) || "",
         (o.items || []).map((i) => `${i.qty}x ${i.name}${i.variant ? ` (${i.variant})` : ""}${i.notes ? ` [${i.notes}]` : ""}`).join(" | "),

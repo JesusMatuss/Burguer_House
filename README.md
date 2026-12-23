@@ -23,6 +23,8 @@ Burguer_House/
 ├── admin.html     Panel de administración (login, fotos y pedidos)
 ├── admin.css      Estilos del panel
 ├── admin.js       Acceso, cambio de fotos, estados de pedidos y exportación a Excel
+├── integration-config.js URL del endpoint de Google Apps Script
+├── Code.gs         Receptor de pedidos y estados para Google Sheets
 └── README.md
 ```
 
@@ -145,17 +147,76 @@ Panel de acceso privado para el personal. Se entra desde el enlace **Administrac
      se publica.
   - Alternativa manual: **Exportar images.json**, guardar las fotos en `fotos/` y subir todo con
     `git add fotos images.json && git commit && git push`.
-- **Pedidos**: cada pedido enviado por WhatsApp desde ese navegador se registra con estado
-  **Nuevo → En producción → Realizado** (se cambia desde el panel).
+- **Pedidos**: nombre y teléfono son obligatorios en el checkout. Cada pedido se guarda localmente
+  y, cuando se conecta Google Sheets (sección 8), se envía al libro central con estado
+  **Pendiente → En producción → Realizado**. Si un pedido local se mueve de estado desde el panel,
+  también se envía la actualización a la hoja.
   - **Exportar a Excel** descarga un CSV con BOM y separador `;`, listo para abrir en Excel
-    (ID, fecha, cliente, entrega, productos con variantes y notas, subtotal, tasa BCV, total Bs y estado).
-- **Alcance de estos datos**: pedidos y fotos viven en el `localStorage` de cada navegador. Un pedido
-  hecho en el teléfono del cliente no aparece en tu panel (llega por WhatsApp). Para centralizarlos
-  entre dispositivos hace falta un backend o un Excel compartido (por ejemplo Google Sheets vía
-  Apps Script o Microsoft 365), que se puede conectar más adelante.
+    (ID, fecha, estado, nombre, teléfono, entrega, productos con variantes/notas, precio, tasa BCV y total Bs).
+- **Alcance**: el libro de Google Sheets es central; las fotos personalizadas y la lista visible del
+  panel siguen siendo locales a cada navegador. El staff puede ver y editar el estado de cualquier
+  fila directamente en la hoja. Leer pedidos del libro dentro del panel para seguimiento compartido
+  será la siguiente fase.
 - **Seguridad**: el acceso es una barrera de cortesía en un sitio estático; cualquiera con acceso al
   código podría saltarla. No guardes datos sensibles en el panel. Si necesitas protección real,
   requiere un backend con autenticación.
+
+## 8) Guardar pedidos en Google Sheets / Excel
+
+El checkout pide **nombre y teléfono obligatorios**. Al confirmar, crea un registro local y manda el
+pedido a Google Sheets en paralelo a la apertura de WhatsApp. La hoja incluye estas columnas:
+
+> **Pendiente de conectar:** `integration-config.js` viene con la URL vacía porque todavía no existe
+> un deployment de Apps Script asociado a tu Google Sheet. El registro online empieza después de
+> completar los pasos siguientes y poner tu URL `/exec`.
+
+`ID · Fecha creación · Última actualización · Nombre · Teléfono · Precio USD · Productos · Estado · Total Bs · Tasa BCV · Entrega · Dirección · Notas · Productos JSON`
+
+La columna `Productos JSON` conserva producto, variante, cantidad, precio unitario y notas para
+implementar seguimiento/producción más adelante. Los estados persistidos son **Pendiente**,
+**En producción** y **Realizado**. El Google Sheet puede descargarse como `.xlsx` desde Google Sheets.
+
+### Conectar el Sheet
+
+1. Crea un Google Sheet privado para Burguer House y copia su ID desde la URL:
+   `https://docs.google.com/spreadsheets/d/ESTE_ES_EL_ID/edit`.
+2. En la hoja: **Extensiones → Apps Script**. Reemplaza el contenido de `Code.gs` con el archivo
+   `Code.gs` de este proyecto y guarda.
+3. En Apps Script: **Project Settings → Script Properties → Add script property**:
+   - Property: `SHEET_ID`
+   - Value: el ID copiado en el paso 1.
+4. **Deploy → New deployment → Web app**:
+   - Execute as: **Me**
+   - Who has access: **Anyone** (necesario para que el checkout público pueda escribir).
+   - Despliega y autoriza el script. Copia la URL terminada en `/exec`.
+5. Abre `integration-config.js` y pega esa URL:
+
+```js
+const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/TU_ID_DE_DEPLOYMENT/exec";
+```
+
+6. Sube el cambio a GitHub (`integration-config.js` y `Code.gs`) y haz un pedido de prueba. Apps
+   Script creará la pestaña **Pedidos** y sus encabezados automáticamente. Si cambias `Code.gs`,
+   actualiza el deployment con **Deploy → Manage deployments → Edit → New version → Deploy**.
+
+### Qué se sincroniza ahora y qué queda para seguimiento
+
+- Cada pedido de **cualquier cliente/dispositivo** se envía al libro central; nombre, teléfono,
+  productos/variantes, precio USD, tasa y estado inicial quedan en la fila.
+- El panel web sigue mostrando sus pedidos locales. Si cambias el estado de un pedido que aparece
+  ahí, también envía el cambio al libro. El staff puede actualizar cualquier fila directamente en
+  la columna **Estado** del Google Sheet.
+- El siguiente paso de seguimiento será autenticar el panel y leer los pedidos del Sheet para
+  mostrar Producción/Realizados entre dispositivos. No se expone ahora una lectura pública porque
+  revelaría nombres, teléfonos y direcciones de clientes.
+- El navegador usa un `POST` simple `no-cors`: WhatsApp no se bloquea, pero el navegador tampoco
+  puede confirmar la respuesta de Google. Revisa la pestaña **Ejecuciones** de Apps Script y el
+  Sheet al probar.
+
+**Aviso de seguridad:** el web app público puede recibir escrituras de cualquiera que conozca su URL;
+la hoja sigue privada, pero el endpoint puede recibir spam. El acceso del panel no protege ese
+endpoint. Para operación de producción recomendamos poner delante autenticación/anti-abuso en un
+backend o Cloudflare Worker antes de guardar datos personales de clientes.
 
 ## Accesibilidad y rendimiento
 
