@@ -56,24 +56,24 @@
         </button>
       </div>
     </div>
-  </header>
 
-  <!-- Sub-barra: píldora BCV (toca para editar) + categorías -->
-  <div class="subbar" id="subbar">
-    <div class="container subbar-inner">
-      <button type="button" class="bcv-pill" id="bcvPill" aria-haspopup="dialog" aria-controls="bcvModal" aria-label="Tasa BCV del día, tocar para editar">
-        <span class="bcv-pill-icon" data-icon="flame" aria-hidden="true"></span>
-        <span class="bcv-pill-text">
-          <span class="bcv-pill-label">BCV</span>
-          <span class="bcv-pill-value" id="bcvPillValue">Bs —</span>
-        </span>
-      </button>
-      <span class="subbar-sep" aria-hidden="true"></span>
-      <nav class="tabs-wrap" aria-label="Categorías del menú">
-        <div class="tabs" id="tabs" role="group" aria-label="Filtrar por categoría"></div>
-      </nav>
+    <!-- Sub-barra: píldora BCV (toca para editar) + categorías -->
+    <div class="subbar" id="subbar">
+      <div class="container subbar-inner">
+        <button type="button" class="bcv-pill" id="bcvPill" aria-haspopup="dialog" aria-controls="bcvModal" aria-label="Tasa BCV del día, tocar para editar">
+          <span class="bcv-pill-icon" data-icon="flame" aria-hidden="true"></span>
+          <span class="bcv-pill-text">
+            <span class="bcv-pill-label">BCV</span>
+            <span class="bcv-pill-value" id="bcvPillValue">Bs —</span>
+          </span>
+        </button>
+        <span class="subbar-sep" aria-hidden="true"></span>
+        <nav class="tabs-wrap" aria-label="Categorías del menú">
+          <div class="tabs" id="tabs" role="group" aria-label="Filtrar por categoría"></div>
+        </nav>
+      </div>
     </div>
-  </div>
+  </header>
   <p class="sr-only" id="bcvStatus" role="status" aria-live="polite"></p>
 
   <main id="main">
@@ -123,6 +123,13 @@
       </div>
     </section>
   </main>
+
+  <!-- ============================== BOTÓN FLOTANTE DEL CARRITO ============================== -->
+  <button type="button" class="cart-fab" id="cartFab" aria-haspopup="dialog" aria-controls="cartDrawer" aria-expanded="false" aria-label="Abrir carrito" hidden>
+    <span data-icon="cart" aria-hidden="true"></span>
+    <span class="cart-fab-total" id="cartFabTotal">$0.00</span>
+    <span class="cart-count" id="cartFabCount" hidden>0</span>
+  </button>
 
   <!-- ============================== FOOTER ============================== -->
   <footer class="site-footer">

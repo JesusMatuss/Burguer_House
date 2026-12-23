@@ -425,6 +425,9 @@
   const bcvUpdated = $("bcvUpdated");
   const cartButton = $("cartButton");
   const cartCount = $("cartCount");
+  const cartFab = $("cartFab");
+  const cartFabTotal = $("cartFabTotal");
+  const cartFabCount = $("cartFabCount");
   const tabsEl = $("tabs");
   const searchInput = $("searchInput");
   const searchClear = $("searchClear");
@@ -765,9 +768,11 @@
   }
 
   function bumpCart() {
-    cartCount.classList.remove("is-bump");
-    void cartCount.offsetWidth;
-    cartCount.classList.add("is-bump");
+    [cartCount, cartFabCount].forEach((el) => {
+      el.classList.remove("is-bump");
+      void el.offsetWidth;
+      el.classList.add("is-bump");
+    });
   }
 
   function lineHtml(line) {
@@ -801,8 +806,13 @@
     const sub = subtotal();
     cartCount.textContent = count;
     cartCount.hidden = count === 0;
+    cartFabCount.textContent = count;
+    cartFabCount.hidden = count === 0;
+    cartFabTotal.textContent = fmtUsd(sub);
+    cartFab.classList.toggle("is-empty", count === 0);
     cartButton.setAttribute("aria-label", count ? `Abrir carrito, ${count} ${count === 1 ? "producto" : "productos"}` : "Abrir carrito");
     cartCount.setAttribute("aria-label", `${count} ${count === 1 ? "producto" : "productos"} en el carrito`);
+    cartFab.setAttribute("aria-label", count ? `Abrir carrito, ${count} ${count === 1 ? "producto" : "productos"}, ${fmtUsd(sub)}` : "Abrir carrito");
     cartItemsCount.textContent = count ? `· ${count} ${count === 1 ? "producto" : "productos"}` : "";
     cartClear.hidden = count === 0;
     clearArmed = false;
@@ -1102,6 +1112,7 @@
     document.body.classList.add("no-scroll");
     if (dialog === cartDrawer) {
       cartButton.setAttribute("aria-expanded", "true");
+      cartFab.setAttribute("aria-expanded", "true");
       cartBody.scrollTop = 0;
     }
     if (focusEl) requestAnimationFrame(() => focusEl.focus({ preventScroll: true }));
@@ -1115,6 +1126,7 @@
       document.body.classList.remove("no-scroll");
       if (dialog === cartDrawer) {
         cartButton.setAttribute("aria-expanded", "false");
+        cartFab.setAttribute("aria-expanded", "false");
       }
       if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
     };
@@ -1174,6 +1186,52 @@
       footerWhatsapp.setAttribute("aria-disabled", "true");
       footerWhatsapp.classList.add("footer-muted");
     }
+  }
+
+  /* ========================================================================
+     14b. HEADER QUE SE OCULTA AL BAJAR + BOTÓN FLOTANTE DEL CARRITO
+     ======================================================================== */
+  let headerHidden = false;
+  let footerInView = false;
+  let lastScrollY = window.scrollY;
+  const footerEl = document.querySelector(".site-footer");
+
+  /** El FAB se muestra solo si el header está oculto y el footer no está en pantalla. */
+  function updateFab() {
+    const show = headerHidden && !footerInView;
+    cartFab.hidden = !show;
+    document.body.classList.toggle("header-hidden", show);
+    // Al ocultarse el header, el botón flotante hereda el acceso al carrito.
+    if (show) cartFab.setAttribute("aria-expanded", cartDrawer.open ? "true" : "false");
+  }
+
+  function setHeaderHidden(hidden) {
+    if (headerHidden === hidden) return;
+    headerHidden = hidden;
+    siteHeader.classList.toggle("is-hidden", hidden);
+    updateFab();
+  }
+
+  if (footerEl && "IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      footerInView = entries[0].isIntersecting;
+      updateFab();
+    }).observe(footerEl);
+  }
+
+  let scrollTicking = false;
+  function onScroll() {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      const delta = y - lastScrollY;
+      if (y < 90) setHeaderHidden(false);
+      else if (delta > 6 && y > 160) setHeaderHidden(true);   // bajando: oculta
+      else if (delta < -6) setHeaderHidden(false);             // subiendo: muestra
+      lastScrollY = y;
+      scrollTicking = false;
+    });
   }
 
   /* ========================================================================
@@ -1284,6 +1342,7 @@
 
   // Carrito (botón del header + botón flotante)
   cartButton.addEventListener("click", () => openDialog(cartDrawer, cartClose));
+  cartFab.addEventListener("click", () => openDialog(cartDrawer, cartClose));
   cartClose.addEventListener("click", () => closeDialog(cartDrawer));
   cartClear.addEventListener("click", clearCart);
   cartBody.addEventListener("click", onCartBodyClick);
@@ -1311,6 +1370,8 @@
     if (!isWhatsappConfigured()) { e.preventDefault(); showToast("Configura el número de WhatsApp en app.js"); }
   });
 
+  window.addEventListener("scroll", onScroll, { passive: true });
+
   /* ========================================================================
      16. INICIO
      ======================================================================== */
@@ -1327,6 +1388,7 @@
     renderMenu();
     renderCart();
     updateRateUI({ announce: false });
+    setHeaderHidden(false);
 
     // Primera visita sin tasa guardada: intenta traer la tasa BCV del día en silencio.
     if (!state.rate) refreshRate(bcvRefresh, { silent: true });

@@ -114,7 +114,7 @@ categoría o al buscar.
 
 - **Colores**: variables en `:root` al inicio de `styles.css`.
 - **Productos y precios**: arreglo `MENU_ITEMS` en `app.js` (nombres y precios exactos del menú).
-- **Carrito en móvil**: hoja inferior; en tablet/escritorio, panel lateral derecho. El acceso al carrito está siempre en el header sticky (con contador).
+- **Carrito en móvil**: hoja inferior; en tablet/escritorio, panel lateral derecho. El header (con el carrito y su contador) se oculta al bajar y reaparece al subir; mientras está oculto aparece un botón flotante del carrito con total y contador.
 
 ## Accesibilidad y rendimiento
 

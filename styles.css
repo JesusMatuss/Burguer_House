@@ -39,7 +39,7 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --container: 1200px;
   --header-h: 56px;
-  --header-offset: 150px;
+  --header-offset: 124px;
 }
 
 /* --------------------------------------------------------------------------
@@ -170,7 +170,11 @@ button { font-family: inherit; }
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(92, 49, 27, 0.6);
+  transition: transform 0.35s var(--ease);
+  will-change: transform;
 }
+/* Al bajar, todo el header (barra + categorías) se desliza fuera de vista */
+.site-header.is-hidden { transform: translateY(-100%); }
 
 .header-bar {
   display: flex;
@@ -247,16 +251,7 @@ button { font-family: inherit; }
 }
 .brand-img { height: 42px; width: auto; max-width: 160px; object-fit: contain; }
 
-/* Sub-barra sticky: píldora BCV + categorías */
-.subbar {
-  position: sticky;
-  top: var(--header-h);
-  z-index: 49;
-  background: rgba(24, 12, 7, 0.82);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(92, 49, 27, 0.6);
-}
+/* Sub-barra (dentro del header): píldora BCV + categorías */
 .subbar-inner {
   display: flex;
   align-items: center;
@@ -1553,6 +1548,44 @@ textarea::placeholder,
 .wa-warning code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 
 /* --------------------------------------------------------------------------
+   8. Botón flotante del carrito (aparece cuando el header se oculta)
+   -------------------------------------------------------------------------- */
+.cart-fab {
+  position: fixed;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(247, 181, 0, 0.45);
+  border-radius: var(--radius-pill);
+  background: var(--accent-flame);
+  color: var(--text-ink);
+  font: 800 14px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -8px rgba(243, 112, 33, 0.7), 0 6px 16px -6px rgba(0, 0, 0, 0.7);
+  animation: fab-in 0.28s var(--ease);
+  transition: background 0.2s, transform 0.2s var(--ease);
+}
+.cart-fab [data-icon] { width: 22px; height: 22px; }
+.cart-fab:hover { background: var(--accent-cheese); }
+.cart-fab:active { transform: scale(0.94); }
+.cart-fab.is-empty { width: 52px; padding: 0; justify-content: center; }
+.cart-fab.is-empty .cart-fab-total { display: none; }
+.cart-fab .cart-count {
+  position: static;
+  box-shadow: none;
+  background: var(--text-ink);
+  color: var(--accent-cheese);
+}
+/* El aviso (toast) sube para no quedar debajo del botón flotante */
+body.header-hidden .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+/* --------------------------------------------------------------------------
    8. Footer
    -------------------------------------------------------------------------- */
 .site-footer {
@@ -1650,6 +1683,10 @@ textarea::placeholder,
 @keyframes fade {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+@keyframes fab-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
