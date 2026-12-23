@@ -2,22 +2,27 @@
 
 Menú digital mobile-first para **Burguer House** (RIF `J-508488547`) con buscador, filtros por
 categoría, conversor de tasa BCV en vivo, personalización de productos, carrito persistente y
-pedido por WhatsApp. Sin frameworks ni dependencias: solo `index.html`, `styles.css` y `app.js`
-(Google Fonts es el único recurso externo; si no hay conexión, se usan fuentes del sistema).
+pedido por WhatsApp, más un panel de administración para cambiar fotos y gestionar pedidos.
+Sin frameworks ni dependencias (Google Fonts es el único recurso externo; si no hay conexión, se
+usan fuentes del sistema).
 
 ## Cómo abrirlo
 
-No requiere instalación ni servidor: haz doble clic en `index.html`. Para publicarlo, sube los
-tres archivos (y la carpeta `fotos/` si usas fotos propias) a cualquier hosting estático
-(Netlify, Vercel, GitHub Pages, cPanel…).
+No requiere instalación ni servidor: haz doble clic en `index.html` (y en `admin.html` para la
+administración). Para publicarlo, sube los archivos (y la carpeta `fotos/` si usas fotos propias)
+a cualquier hosting estático (Netlify, Vercel, GitHub Pages, cPanel…).
 
 ## Estructura
 
 ```
 Burguer_House/
-├── index.html   Estructura: header, buscador, tabs, grid, modal, carrito y footer
-├── styles.css   Variables (:root), layout responsivo, textura, animaciones
-├── app.js       Catálogo MENU_ITEMS, opciones, búsqueda, tasa BCV, carrito, WhatsApp
+├── index.html     Carta: header, buscador, tabs, grid, carrusel, modal, carrito y footer
+├── styles.css     Variables (:root), layout responsivo, textura, animaciones
+├── app.js         Búsqueda, tasa BCV, carrito, opciones, pedidos y WhatsApp
+├── menu-data.js   Catálogo compartido: CATEGORIES, MENU_ITEMS, opciones y notas
+├── admin.html     Panel de administración (login, fotos y pedidos)
+├── admin.css      Estilos del panel
+├── admin.js       Acceso, cambio de fotos, estados de pedidos y exportación a Excel
 └── README.md
 ```
 
@@ -45,8 +50,11 @@ logoSrc: "logo.png",
 ## 3) Fotos de los productos
 
 Cada producto trae una **foto de demostración** de Unsplash acorde a su categoría (campo `foto`
-en `MENU_ITEMS`). Se cargan con `loading="lazy"` y, si alguna no carga, se muestra una
-ilustración limpia de respaldo.
+en `MENU_ITEMS`, dentro de `menu-data.js`). Se cargan con `loading="lazy"` y, si alguna no carga, se
+muestra una ilustración limpia de respaldo.
+
+La forma más rápida de cambiar las fotos es desde el panel de administración (`admin.html`, ver
+sección 7). También puedes hacerlo a mano:
 
 Para usar tus fotos reales recortadas de las imágenes del menú:
 
@@ -57,7 +65,7 @@ Para usar tus fotos reales recortadas de las imágenes del menú:
 3. **Tamaño y peso**: 800 × 600 px (mínimo 600 × 450), JPG o WebP, menos de 200 KB. Nombre en
    minúsculas, sin espacios ni acentos: `clasica.jpg`, `parrilla-de-la-casa.jpg`…
 4. Guarda todo en una carpeta `fotos/` junto a `index.html` y añade `image` al producto en
-   `app.js` (tiene prioridad sobre la foto demo):
+   `menu-data.js` (tiene prioridad sobre la foto demo):
 
 ```js
 { id: "hb-clasica", category: "hamburguesas", name: "Clásica", price: 4.6,
@@ -113,8 +121,33 @@ categoría o al buscar.
 ## 6) Personalización rápida
 
 - **Colores**: variables en `:root` al inicio de `styles.css`.
-- **Productos y precios**: arreglo `MENU_ITEMS` en `app.js` (nombres y precios exactos del menú).
+- **Productos y precios**: arreglo `MENU_ITEMS` en `menu-data.js` (nombres y precios exactos del menú).
 - **Carrito en móvil**: hoja inferior; en tablet/escritorio, panel lateral derecho. El header (con el carrito y su contador) se oculta al bajar y reaparece al subir; mientras está oculto aparece un botón flotante del carrito con total y contador.
+
+## 7) Administración (`admin.html`)
+
+Panel de acceso privado para el personal. Se entra desde el enlace **Administración** del footer.
+
+- **Acceso**: usuario y contraseña definidos por el negocio. Para cambiarlos edita `CREDENTIALS`
+  al inicio de `admin.js`; el archivo incluye el comando para generar el nuevo hash SHA-256.
+  La sesión dura lo que la pestaña del navegador.
+- **Productos**: por cada producto puedes **subir una foto** (se recorta/comprime a 800 × 600),
+  pegar una **URL** o **restaurar** la original. Los cambios se guardan en el navegador y se aplican
+  a la carta al instante.
+  - Para aplicarlos en el sitio publicado, pulsa **Exportar images.json** y sube ese archivo junto
+    a `index.html`. La carta lo carga automáticamente al abrir. También puedes **importar** un
+    `images.json` existente.
+- **Pedidos**: cada pedido enviado por WhatsApp desde ese navegador se registra con estado
+  **Nuevo → En producción → Realizado** (se cambia desde el panel).
+  - **Exportar a Excel** descarga un CSV con BOM y separador `;`, listo para abrir en Excel
+    (ID, fecha, cliente, entrega, productos con variantes y notas, subtotal, tasa BCV, total Bs y estado).
+- **Alcance de estos datos**: pedidos y fotos viven en el `localStorage` de cada navegador. Un pedido
+  hecho en el teléfono del cliente no aparece en tu panel (llega por WhatsApp). Para centralizarlos
+  entre dispositivos hace falta un backend o un Excel compartido (por ejemplo Google Sheets vía
+  Apps Script o Microsoft 365), que se puede conectar más adelante.
+- **Seguridad**: el acceso es una barrera de cortesía en un sitio estático; cualquiera con acceso al
+  código podría saltarla. No guardes datos sensibles en el panel. Si necesitas protección real,
+  requiere un backend con autenticación.
 
 ## Accesibilidad y rendimiento
 
