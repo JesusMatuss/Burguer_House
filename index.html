@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#1D0E08" />
+  <meta name="description" content="Burguer House — Parrilla y street food. Hamburguesas, perros calientes, especialidades, combos y papas fritas. Tasa BCV del día y pedidos por WhatsApp." />
+  <title>Burguer House — Parrilla &amp; Street Food</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231D0E08'/%3E%3Cpath d='M32 6c2 9 12 13 12 24 0 6-4 11-9 13h-6c-5-2-9-7-9-13 0-8 6-11 7-17 2 3 5 4 5-7z' fill='%23F37021'/%3E%3Cpath d='M14 33c0-8 8-13 18-13s18 5 18 13z' fill='%23D9893B'/%3E%3Cpath d='M13 33h38v4h-6v4h-5v-4h-6v5h-5v-5h-6v4h-5v-4h-5z' fill='%23F7B500'/%3E%3Crect x='15' y='45' width='34' height='5' rx='2.5' fill='%236FAE3A'/%3E%3Crect x='16' y='50' width='32' height='5' rx='2.5' fill='%235C311B'/%3E%3Crect x='18' y='55' width='28' height='6' rx='3' fill='%23C9772F'/%3E%3C/svg%3E" />
+
+  <!-- Tipografía (única dependencia externa). Si no hay conexión, se usan fuentes del sistema. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lilita+One&family=Pacifico&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#menu">Saltar al menú</a>
+
+  <!-- ============================== HEADER ============================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-bar container" id="headerBar">
+      <a class="brand" href="#top" id="brand" aria-label="Burguer House — ir al inicio">
+        <span class="brand-mark" id="brandMark" aria-hidden="true">
+          <!-- Logo vectorial de respaldo (llama + hamburguesa + audífonos). Se reemplaza automáticamente si configuras CONFIG.logoSrc en app.js -->
+          <svg viewBox="0 0 96 96" role="img" focusable="false">
+            <path d="M48 4c3 14 18 20 18 36 0 6-2 11-5 15H35c-3-4-5-9-5-15 0-12 9-16 11-24 3 5 7 6 7-12z" fill="#F37021"/>
+            <path d="M48 22c2 8 10 11 10 20 0 5-2 9-5 12H43c-3-3-5-7-5-12 0-7 7-9 10-20z" fill="#F7B500"/>
+            <path d="M18 56V50a30 30 0 0 1 60 0v6" fill="none" stroke="#1D0E08" stroke-width="7" stroke-linecap="round"/>
+            <path d="M24 50c0-13 11-20 24-20s24 7 24 20z" fill="#D9893B"/>
+            <path d="M22 50h52v6h-6v5h-7v-5h-9v7h-8v-7h-8v5h-7v-5h-7z" fill="#F7B500"/>
+            <rect x="24" y="63" width="48" height="7" rx="3.5" fill="#6FAE3A"/>
+            <rect x="26" y="71" width="44" height="7" rx="3.5" fill="#5C311B"/>
+            <rect x="28" y="79" width="40" height="8" rx="4" fill="#C9772F"/>
+            <rect x="10" y="48" width="14" height="22" rx="6" fill="#1D0E08"/>
+            <rect x="72" y="48" width="14" height="22" rx="6" fill="#1D0E08"/>
+            <rect x="13" y="52" width="8" height="14" rx="4" fill="#F37021"/>
+            <rect x="75" y="52" width="8" height="14" rx="4" fill="#F37021"/>
+          </svg>
+        </span>
+        <span class="brand-word" id="brandWord" aria-hidden="true">
+          <span class="brand-script">Burguer</span>
+          <span class="brand-tag">House</span>
+        </span>
+      </a>
+
+      <!-- Acciones: búsqueda + carrito -->
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="searchToggle" aria-label="Buscar en el menú" data-icon="search"></button>
+        <button type="button" class="cart-button" id="cartButton" aria-haspopup="dialog" aria-controls="cartDrawer" aria-expanded="false" aria-label="Abrir carrito">
+          <span data-icon="cart" aria-hidden="true"></span>
+          <span class="cart-count" id="cartCount" hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-barra: píldora BCV (toca para editar) + categorías -->
+  <div class="subbar" id="subbar">
+    <div class="container subbar-inner">
+      <button type="button" class="bcv-pill" id="bcvPill" aria-haspopup="dialog" aria-controls="bcvModal" aria-label="Tasa BCV del día, tocar para editar">
+        <span class="bcv-pill-icon" data-icon="flame" aria-hidden="true"></span>
+        <span class="bcv-pill-text">
+          <span class="bcv-pill-label">BCV</span>
+          <span class="bcv-pill-value" id="bcvPillValue">Bs —</span>
+        </span>
+      </button>
+      <span class="subbar-sep" aria-hidden="true"></span>
+      <nav class="tabs-wrap" aria-label="Categorías del menú">
+        <div class="tabs" id="tabs" role="group" aria-label="Filtrar por categoría"></div>
+      </nav>
+    </div>
+  </div>
+  <p class="sr-only" id="bcvStatus" role="status" aria-live="polite"></p>
+
+  <main id="main">
+    <!-- ============================== COMBOS DESTACADOS (carrusel) ============================== -->
+    <section class="featured container" id="featuredCombos" aria-labelledby="featuredTitle">
+      <div class="featured-head">
+        <div class="featured-title-wrap">
+          <p class="featured-kicker">Para compartir</p>
+          <h2 id="featuredTitle">Combos <em>destacados</em></h2>
+        </div>
+        <a class="featured-all" href="#combos" id="featuredAll">Ver todos <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="carousel-wrap">
+        <button type="button" class="carousel-arrow prev" id="carouselPrev" aria-label="Combo anterior" data-icon="chevron-left"></button>
+        <div class="carousel" id="comboCarousel" role="list" aria-label="Combos destacados"></div>
+        <button type="button" class="carousel-arrow next" id="carouselNext" aria-label="Combo siguiente" data-icon="chevron-right"></button>
+      </div>
+      <div class="carousel-dots" id="comboDots" aria-label="Posición del carrusel"></div>
+    </section>
+
+    <!-- ============================== HERO + BUSCADOR ============================== -->
+    <section class="hero container" id="top" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span data-icon="flame" aria-hidden="true"></span> Parrilla encendida · Street food</p>
+        <h1 id="heroTitle">¿Qué se te antoja <em>hoy</em>?</h1>
+        <p class="hero-sub">Hamburguesas al fuego, perros calientes, parrillas y combos. Pide por WhatsApp y retira en local o recíbelo en tu puerta.</p>
+      </div>
+      <div class="search" role="search">
+        <span data-icon="search" aria-hidden="true"></span>
+        <input type="search" id="searchInput" placeholder="Busca hamburguesa, perro, combo…" aria-label="Buscar en el menú" autocomplete="off" />
+        <button type="button" class="search-clear" id="searchClear" hidden aria-label="Limpiar búsqueda" data-icon="close"></button>
+      </div>
+    </section>
+
+    <!-- ============================== MENÚ ============================== -->
+    <section class="menu container" id="menu" aria-labelledby="resultsTitle">
+      <div class="results-bar" id="resultsBar" hidden>
+        <p id="resultsTitle" aria-live="polite"></p>
+        <button type="button" class="link-btn" id="clearFilters">Limpiar</button>
+      </div>
+      <div id="menuSections"></div>
+      <div class="empty" id="emptyState" hidden>
+        <span class="empty-art" id="emptyArt" aria-hidden="true"></span>
+        <h3>No encontramos ese antojo</h3>
+        <p>Prueba con otra palabra o revisa todas las categorías del menú.</p>
+        <button type="button" class="btn btn-ghost" id="emptyReset">Ver todo el menú</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== FOOTER ============================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Burguer <span>House</span></p>
+          <p class="footer-tag">Parrilla y street food. Hecho al fuego, servido con gusto.</p>
+          <p class="footer-rif">RIF J-508488547</p>
+        </div>
+        <nav aria-label="Categorías">
+          <h3>Menú</h3>
+          <ul id="footerCategories"></ul>
+        </nav>
+        <div>
+          <h3>Pedidos</h3>
+          <ul>
+            <li><a id="footerWhatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a></li>
+            <li><span class="footer-muted">Retiro en local</span></li>
+            <li><span class="footer-muted">Delivery</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Información</h3>
+          <ul class="footer-notes">
+            <li>Cambio BCV tasa del día: la equivalencia en Bs es referencial y se calcula con la tasa que indiques.</li>
+            <li>Arma tu pedido, elige retiro en local o delivery y envíalo por WhatsApp.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>© <span id="year">2026</span> Burguer House — RIF J-508488547</span>
+        <span>Cambio BCV tasa del día</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================== TASA BCV (modal) ============================== -->
+  <dialog class="modal bcv-modal" id="bcvModal" aria-labelledby="bcvModalTitle">
+    <button type="button" class="dialog-close" id="bcvClose" aria-label="Cerrar tasa BCV" data-icon="close"></button>
+    <div class="bcv-modal-body">
+      <p class="pm-cat">Tasa del día</p>
+      <h2 class="bcv-modal-title" id="bcvModalTitle">Cambio BCV</h2>
+      <p class="bcv-modal-sub">Ingresa la tasa del día o actualízala automáticamente. Los precios en Bs se recalculan al instante.</p>
+      <form id="bcvForm" class="bcv-form" autocomplete="off" novalidate>
+        <label class="bcv-input-wrap" for="bcvInput">
+          <span class="bcv-input-prefix">Bs</span>
+          <input id="bcvInput" type="text" inputmode="decimal" placeholder="0,00" aria-describedby="bcvStatus" aria-label="Tasa BCV del día en bolívares" />
+          <span class="bcv-input-suffix">por $1</span>
+        </label>
+        <button type="button" class="btn btn-primary" id="bcvRefresh">
+          <span data-icon="refresh" aria-hidden="true"></span> Actualizar tasa del día
+        </button>
+      </form>
+      <p class="bcv-updated" id="bcvUpdated">Sin actualizar</p>
+      <p class="fine">Cambio BCV tasa del día · La equivalencia en Bs es referencial.</p>
+    </div>
+  </dialog>
+
+  <!-- ============================== FICHA / PERSONALIZACIÓN DE PRODUCTO ============================== -->
+  <dialog class="modal" id="productModal" aria-labelledby="pmName">
+    <button type="button" class="dialog-close" id="pmClose" aria-label="Cerrar ficha de producto" data-icon="close"></button>
+    <div class="pm-grid">
+      <div class="pm-media">
+        <img id="pmImg" alt="" width="800" height="600" />
+      </div>
+      <div class="pm-body">
+        <p class="pm-cat" id="pmCat"></p>
+        <h2 class="pm-name" id="pmName"></h2>
+        <p class="pm-desc" id="pmDesc"></p>
+        <div class="pm-price">
+          <span class="price-usd" id="pmUsd"></span>
+          <span class="price-bs" id="pmBs"></span>
+        </div>
+
+        <!-- Opciones configurables (proteínas, variantes, extras…) -->
+        <div class="pm-options" id="pmOptions" hidden></div>
+
+        <div class="pm-notes">
+          <label for="pmNotes">Notas para este producto <span class="muted">(opcional)</span></label>
+          <div class="chips" id="pmChips" role="group" aria-label="Notas rápidas"></div>
+          <textarea id="pmNotes" rows="2" placeholder="Ej.: término 3/4, sin cebolla, extra salsa"></textarea>
+        </div>
+        <div class="pm-actions">
+          <div class="stepper" role="group" aria-label="Cantidad">
+            <button type="button" data-step="-1" aria-label="Restar una unidad">−</button>
+            <output id="pmQty" aria-live="polite">1</output>
+            <button type="button" data-step="1" aria-label="Sumar una unidad">+</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="pmAdd">
+            <span data-icon="cart" aria-hidden="true"></span>
+            Agregar · <span id="pmTotal">$0.00</span>
+          </button>
+        </div>
+        <p class="pm-hint" id="pmHint" hidden></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================== CARRITO ============================== -->
+  <dialog class="drawer" id="cartDrawer" aria-labelledby="cartTitle">
+    <div class="drawer-handle" aria-hidden="true"></div>
+    <header class="drawer-head">
+      <h2 id="cartTitle">Tu pedido <span class="drawer-count" id="cartItemsCount"></span></h2>
+      <button type="button" class="link-btn drawer-clear" id="cartClear" hidden>Vaciar</button>
+      <button type="button" class="dialog-close" id="cartClose" aria-label="Cerrar carrito" data-icon="close"></button>
+    </header>
+
+    <div class="drawer-body" id="cartBody">
+      <div id="cartLines"></div>
+      <div class="checkout-fields" id="checkoutFields">
+        <p class="checkout-title">Entrega y datos de contacto</p>
+        <form id="checkoutForm" novalidate>
+          <div class="segmented" role="group" aria-label="Tipo de entrega">
+            <button type="button" data-delivery="pickup" aria-pressed="true"><span data-icon="store" aria-hidden="true"></span> Retiro en local</button>
+            <button type="button" data-delivery="delivery" aria-pressed="false"><span data-icon="scooter" aria-hidden="true"></span> Delivery</button>
+          </div>
+          <div class="field-row">
+            <input class="text-input" id="custName" type="text" placeholder="Tu nombre" autocomplete="name" aria-label="Tu nombre" />
+            <input class="text-input" id="custAddress" type="text" placeholder="Dirección de entrega" autocomplete="street-address" aria-label="Dirección de entrega" hidden />
+          </div>
+          <textarea id="custNotes" rows="2" placeholder="Notas del pedido (opcional)" aria-label="Notas del pedido"></textarea>
+        </form>
+      </div>
+    </div>
+
+    <footer class="drawer-foot" id="cartFoot" hidden>
+      <div class="bcv-row">
+        <label for="bcvInputDrawer"><span data-icon="flame" aria-hidden="true"></span> Tasa BCV del día</label>
+        <span class="bcv-field">
+          <input id="bcvInputDrawer" type="text" inputmode="decimal" placeholder="0,00" aria-label="Tasa BCV del día en bolívares" />
+          <span class="bcv-unit">Bs</span>
+        </span>
+        <button type="button" class="bcv-refresh" id="bcvRefreshDrawer" aria-label="Actualizar tasa BCV del día" title="Actualizar tasa BCV del día" data-icon="refresh"></button>
+      </div>
+
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd id="totalUsd">$0.00</dd></div>
+        <div><dt>Tasa BCV</dt><dd id="totalRate">—</dd></div>
+        <div class="is-total"><dt>Total en Bs</dt><dd id="totalBs">Bs —</dd></div>
+      </dl>
+      <p class="fine"><span>Cambio BCV tasa del día</span></p>
+
+      <p class="wa-warning" id="waWarning" hidden>Configura el número de WhatsApp en <code>app.js</code> (constante <code>CONFIG.whatsappNumber</code>) para activar los pedidos.</p>
+      <button type="submit" form="checkoutForm" class="btn btn-primary btn-block" id="checkoutBtn">
+        <span data-icon="whatsapp" aria-hidden="true"></span>
+        Pedir por WhatsApp
+      </button>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="sr-only" id="srStatus" role="status" aria-live="polite"></p>
+
+  <noscript>
+    <p class="noscript">Activa JavaScript para ver el menú, calcular la tasa BCV y armar tu pedido.</p>
+  </noscript>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
